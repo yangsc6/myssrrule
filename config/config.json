@@ -1,5 +1,5 @@
 {
-  "repo": "OWNER/REPO",
+  "repo": "yangsc6/myssrrule",
   "base_url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf",
   "base_name": "Johnshall/Shadowrocket-ADBlock-Rules-Forever（黑名单 + 去广告）",
   "policies": {
