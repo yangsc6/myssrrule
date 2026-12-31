@@ -2,5 +2,4 @@
 # 语法：a.com 或 *.a.com（含全部子域）、=a.com（仅此域名）、kw:关键字、ip:1.2.3.0/24、re:正则、ua:UA
 # 改完保存后，GitHub Actions 会自动重新构建规则文件，无需手动改任何 .conf
 
-*.test-ads.example.com
 *.umeng.com
