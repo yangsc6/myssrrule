@@ -1,0 +1,15 @@
+本项目的规则文件派生自 Johnshall/Shadowrocket-ADBlock-Rules-Forever，
+其原始内容采用 Creative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）许可。
+
+因此本项目（包括自动生成的 sr.conf / custom.conf）同样以 CC BY-SA 4.0 发布：
+
+  https://creativecommons.org/licenses/by-sa/4.0/deed.zh
+
+你可以自由复制、修改、再分发，但需要：
+  1. 保留署名（本项目 + 上游 Johnshall/Shadowrocket-ADBlock-Rules-Forever + h2y）；
+  2. 以相同许可（CC BY-SA 4.0）分发衍生作品。
+
+上游项目：https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever
+更早的源头：https://github.com/h2y/Shadowrocket-ADBlock-Rules
+
+本项目的构建脚本（scripts/ 目录）由本项目作者编写，随规则文件一并按上述许可提供。
