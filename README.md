@@ -147,7 +147,7 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 
 | # | 动作 | 设置 |
 | --- | --- | --- |
-| 1 | **从菜单中选取** | 菜单项（文字不要改，标题即指令）：`add proxy`、`add direct`、`add reject`、`del proxy`、`del direct`、`del reject` |
+| 1 | **从菜单中选取** | 菜单项（标题即指令，别写成别的字）：`add proxy`、`add direct`、`add reject`、`del proxy`、`del direct`、`del reject`；中文写法「加入代理 / 加入直连 / 加入拒绝 / 删除代理 / 删除直连 / 删除拒绝」同样可用 |
 | 2 | **要求输入** | 类型文本，提示「域名，可一行多个」，打开「允许换行」 |
 | 3 | **获取 URL 内容** | 见下表 |
 | 4 | **设定变量** | 变量名 `结果`，值选「URL 内容」 |
