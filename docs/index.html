@@ -169,7 +169,7 @@
   "use strict";
 
   var DEFAULT_REPO = (document.querySelector('meta[name="x-repo"]') || {}).content || "";
-  if (DEFAULT_REPO === "__REPO__") DEFAULT_REPO = "";
+  if (/^__[A-Z_]+__$/.test(DEFAULT_REPO)) DEFAULT_REPO = ""; // 构建时未注入仓库名（本地打开）
 
   var KINDS = { proxy: "代理", direct: "直连", reject: "拒绝" };
   var FILES = {
