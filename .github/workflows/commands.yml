@@ -1,0 +1,87 @@
+name: 快捷指令指令
+
+# 快捷指令只要往仓库提交一个 Issue，标题写成指令（如 add proxy a.com），
+# 这里就会修改 source/*.list、回帖结果、关闭 Issue，并触发一次构建。
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: issue-command
+  cancel-in-progress: false
+
+jobs:
+  command:
+    name: 执行 Issue 里的规则指令
+    runs-on: ubuntu-latest
+    # 只响应仓库所有者自己提交的 Issue，避免别人乱改规则
+    if: github.event.issue.author_association == 'OWNER'
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 执行指令
+        id: run
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set +e
+          python3 scripts/command.py --title "$TITLE" --body "$BODY" > report.md 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat report.md
+          if git diff --quiet -- source; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 提交列表改动
+        if: steps.run.outputs.changed == 'true'
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          set -euo pipefail
+          git config user.name "rules-bot"
+          git config user.email "rules-bot@users.noreply.github.com"
+          git commit -qam "规则指令：#${{ github.event.issue.number }} ${TITLE}"
+          git push
+
+      - name: 回帖执行结果
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          {
+            echo ""
+            echo "---"
+            if [ "${{ steps.run.outputs.changed }}" = "true" ]; then
+              echo "已自动构建，约 1 分钟后在小火箭里更新配置即可生效。"
+            fi
+            echo "本 Issue 由自动化关闭，需要再改一条请重新提交。"
+          } >> report.md
+          gh issue comment "${{ github.event.issue.number }}" --body-file report.md
+
+      - name: 关闭 Issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue close "${{ github.event.issue.number }}" --reason completed || true
+
+      - name: 触发构建
+        if: steps.run.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build.yml --ref main
