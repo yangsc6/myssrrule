@@ -1,0 +1,14 @@
+{
+  "repo": "OWNER/REPO",
+  "base_url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf",
+  "base_name": "Johnshall/Shadowrocket-ADBlock-Rules-Forever（黑名单 + 去广告）",
+  "policies": {
+    "proxy": "Proxy",
+    "direct": "direct",
+    "reject": "Reject"
+  },
+  "output_rule": "sr.conf",
+  "output_snippet": "custom.conf",
+  "cache_file": "cache/upstream.conf",
+  "timezone_offset_hours": 8
+}
