@@ -1,0 +1,21 @@
+name: 规则指令
+description: 用一句话添加或删除规则，提交后自动改列表并重建配置（手机也能用）
+title: "add proxy "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **标题就是指令**，例如 `add proxy a.com`、`del reject *.ad.com`、`list`。
+
+        要一次加多个域名，写在下面的框里即可（一行一个，支持 `=a.com`、`*.a.com`、`kw:关键字`、`ip:1.2.3.0/24`）。
+  - type: textarea
+    id: domains
+    attributes:
+      label: 域名（可留空）
+      description: 一行一个，也可以用空格或逗号分隔
+      placeholder: |
+        b.com
+        *.c.com
+        =mail.d.com
+    validations:
+      required: false
