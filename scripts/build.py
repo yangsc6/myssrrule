@@ -4,7 +4,7 @@
 
 流程：
   1. 读取 source/manual_proxy.list、manual_direct.list、manual_reject.list；
-  2. 拉取上游基线配置（失败时使用上次缓存，二者都失败则中止，避免发布残缺规则）；
+  2. 取基线配置：优先本仓 base/ 镜像 → 上游原文 → 上次缓存，全部失败则中止（不发布残缺规则）；
   3. 把「我的自定义规则」插到 [Rule] 段最前面（自定义优先于基线）；
   4. 输出到 dist/：sr.conf（完整可用配置）、custom.conf（规则片段）、meta.json、index.html。
 
@@ -37,25 +37,60 @@ def load_config():
     return cfg
 
 
-def fetch(url: str, cache: Path, timeout: int = 60) -> tuple[str, str]:
-    """下载基线配置，返回 (内容, 来源说明)。"""
+def _looks_like_conf(text: str) -> bool:
+    return "[Rule]" in text and len(text) >= 1000
+
+
+def fetch(cfg, cache: Path, timeout: int = 60) -> tuple[str, str]:
+    """取基线配置：优先本仓镜像（base/），其次上游原文，最后本地缓存。
+
+    返回 (内容, 来源说明)。全部失败则中止，避免发布残缺规则。
+    """
     cache.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            text = resp.read().decode("utf-8", errors="replace")
-        if "[Rule]" not in text or len(text) < 1000:
-            raise ValueError("返回内容不像一份 Shadowrocket 配置")
-        cache.write_text(text, encoding="utf-8")
-        return text, "在线拉取"
-    except Exception as exc:  # noqa: BLE001
-        print(f"[警告] 拉取上游失败：{exc}")
-        if cache.exists():
-            text = cache.read_text(encoding="utf-8")
-            print(f"[提示] 改用本地缓存 {cache.relative_to(ROOT)}（{len(text)} 字节）")
-            return text, "本地缓存"
-        print("[错误] 没有可用的基线配置，停止构建（不会发布残缺规则）")
-        sys.exit(1)
+    local = (cfg.get("base_url") or "").strip()
+    origin = (cfg.get("base_url_origin") or "").strip()
+
+    if local and not local.startswith(("http://", "https://")):
+        # 本仓镜像：base 分支每天同步下来的文件
+        path = ROOT / local
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if _looks_like_conf(text):
+                cache.write_text(text, encoding="utf-8")
+                return text, f"本仓镜像 {local}"
+            print(f"[警告] 本仓镜像内容不像一份配置：{local}")
+        else:
+            print(f"[警告] 本仓镜像不存在：{local}（先跑一次「镜像基线」工作流）")
+        if origin:
+            print(f"[提示] 回落到上游原文：{origin}")
+            try:
+                req = urllib.request.Request(origin, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    text = resp.read().decode("utf-8", errors="replace")
+                if _looks_like_conf(text):
+                    cache.write_text(text, encoding="utf-8")
+                    return text, "上游原文（镜像缺失时的兜底）"
+                print("[警告] 上游原文内容异常")
+            except Exception as exc:  # noqa: BLE001
+                print(f"[警告] 上游原文也拉不到：{exc}")
+    elif local:
+        try:
+            req = urllib.request.Request(local, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                text = resp.read().decode("utf-8", errors="replace")
+            if _looks_like_conf(text):
+                cache.write_text(text, encoding="utf-8")
+                return text, "在线拉取"
+            print("[警告] 返回内容不像一份 Shadowrocket 配置")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[警告] 拉取上游失败：{exc}")
+
+    if cache.exists():
+        text = cache.read_text(encoding="utf-8")
+        print(f"[提示] 改用本地缓存 {cache.relative_to(ROOT)}（{len(text)} 字节）")
+        return text, "本地缓存"
+    print("[错误] 没有可用的基线配置，停止构建（不会发布残缺规则）")
+    sys.exit(1)
 
 
 def insert_rules(base_text: str, block_lines, banner: str) -> str:
@@ -85,7 +120,7 @@ def build():
     counts = {t: len(v) for t, v in data.items()}
     block = ruleslib.build_rule_block(data, policies)
 
-    base_text, base_from = fetch(cfg["base_url"], ROOT / cfg.get("cache_file", "cache/upstream.conf"))
+    base_text, base_from = fetch(cfg, ROOT / cfg.get("cache_file", "cache/upstream.conf"))
 
     now = datetime.now(tz)
     stamp = now.strftime("%Y-%m-%d %H:%M")

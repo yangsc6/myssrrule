@@ -1,0 +1,80 @@
+name: 镜像基线
+
+# 每天 08:00（北京时间）把上游 10 份基线配置镜像到 base 分支，
+# 08:05 的构建直接读本仓镜像，不再实时依赖上游；上游删库也不影响已镜像的内容。
+# base 分支每次都是单提交 force push，不会累积历史（10 份约 20 MB）。
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # UTC 00:00 = 北京时间 08:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-base
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: 同步上游基线到 base 分支
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取上游基线
+        run: |
+          set -uo pipefail
+          mkdir -p base
+          ok=0
+          fail=0
+          for name in \
+            sr_top500_banlist_ad \
+            sr_top500_whitelist_ad \
+            sr_cnip_ad \
+            sr_direct_banad \
+            sr_proxy_banad \
+            sr_backcn_ad \
+            sr_ad_only \
+            sr_top500_banlist \
+            sr_top500_whitelist \
+            sr_cnip
+          do
+            url="https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/${name}.conf"
+            if curl -fsSL --retry 3 --retry-delay 3 --max-time 120 "$url" -o "base/${name}.conf"; then
+              if grep -q "\[Rule\]" "base/${name}.conf"; then
+                ok=$((ok+1))
+              else
+                rm -f "base/${name}.conf"
+                fail=$((fail+1))
+                echo "内容异常：${name}"
+              fi
+            else
+              fail=$((fail+1))
+              echo "下载失败：${name}"
+            fi
+          done
+          echo "成功 ${ok} 份，失败 ${fail} 份"
+          du -sh base
+          if [ "$ok" -eq 0 ]; then
+            echo "一份都没拉到，本次不更新 base 分支"
+            exit 0
+          fi
+
+      - name: 推到 base 分支（单提交，不累积历史）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd base
+          if [ -z "$(ls -A)" ]; then
+            echo "base/ 为空，跳过推送"
+            exit 0
+          fi
+          git init -q -b base
+          git config user.name "rules-bot"
+          git config user.email "rules-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "基线镜像 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" base
+          echo "已更新 base 分支"
