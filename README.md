@@ -3,7 +3,7 @@
 一套自建的小火箭规则仓库：**每天北京时间 08:05 自动重建**，基线跟随 [Johnshall/Shadowrocket-ADBlock-Rules-Forever](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)，而「哪个域名走代理 / 直连 / 拒绝」由我自己说了算——用**快捷指令**在手机上随手加一个泛域名，一分钟后生效，全程不碰配置文件。
 
 - 仓库：<https://github.com/yangsc6/myssrrule>
-- 规则（直接复制到小火箭）：`https://yangsc6.github.io/myssrrule/sr.conf`
+- 规则（直接复制到小火箭）：`https://yangsc6.github.io/myssrrule/sr_top500_banlist_ad.conf`（旧的 `/sr.conf` 仍然在线，内容相同）
 - 网页控制台：<https://yangsc6.github.io/myssrrule/>
 
 ```
@@ -13,7 +13,7 @@
    GitHub Actions（每天 08:05 或改动后自动跑）
             │  scripts/build.py：基线 + 我的规则
             ▼
-   release 分支 / GitHub Pages（sr.conf、custom.conf）
+   release 分支 / GitHub Pages（sr_top500_banlist_ad.conf 等十套、custom.conf）
             │  小火箭「配置」里下载一次，之后只需更新
             ▼
         iPhone 上的 Shadowrocket
@@ -34,7 +34,13 @@
 
 **每个地址都是一个独立代码块**：电脑上鼠标移到块上，点右上角复制图标即可；手机上长按代码块选「拷贝」。点一下只复制这一条，不会带别的地址。
 
-**① 完整配置：基线 + 我的规则（小火箭里填这个）**
+**① 完整配置：黑名单 + 去广告（小火箭里填这个，文件名就是这套基线的英文名）**
+
+```text
+https://yangsc6.github.io/myssrrule/sr_top500_banlist_ad.conf
+```
+
+**①b 旧的 `sr.conf` 还在**：它和上一条内容完全相同，是留给以前填过的地址用的兼容副本，不用改也不用删。
 
 ```text
 https://yangsc6.github.io/myssrrule/sr.conf
@@ -63,7 +69,7 @@ Pages 有 CDN 缓存，偶尔会慢一两分钟；想要「更新即取最新」
 **⑤ 完整配置（raw，不想等缓存）**
 
 ```
-https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist_ad.conf
 ```
 
 **⑥ 只有自定义规则（raw）**
@@ -82,7 +88,8 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 
 | 文件 | 内容 | 用途 |
 | --- | --- | --- |
-| `sr.conf` | 上游基线 + 我的三类规则 | **小火箭里就用这个** |
+| `sr_top500_banlist_ad.conf` | 黑名单 + 去广告 基线 + 我的三类规则 | **小火箭里就用这个**（文件名即基线名） |
+| `sr.conf` | 与上一条完全相同的兼容副本 | 以前填过的地址继续有效 |
 | `custom.conf` | 只有我加的三类规则 | 已经有别的配置、只想叠加我的规则 |
 | `index.html` | 网页控制台 | 手机/电脑上批量整理规则 |
 | `meta.json` | 构建时间、条数、冲突 | 想知道「到底有没有生效」 |
@@ -99,20 +106,20 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 
 每条地址都是独立代码块，点右上角复制图标只复制这一条；手机上长按代码块选「拷贝」。
 
-**① 黑名单 + 去广告（默认，日常用这套）**
+**① 黑名单 + 去广告（默认，日常用这套）　文件：`sr_top500_banlist_ad.conf`**
 
 默认直连；命中被墙名单才走代理；广告域名直接拒绝。
 
 Pages 地址：
 
 ```text
-https://yangsc6.github.io/myssrrule/sr.conf
+https://yangsc6.github.io/myssrrule/sr_top500_banlist_ad.conf
 ```
 
 raw 地址（不吃缓存，更新即取最新）：
 
 ```text
-https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist_ad.conf
 ```
 
 **② 黑名单（不去广告）**
@@ -276,7 +283,7 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 
 ## 规则使用方法
 
-方法一：Shadowrocket → 底部「配置」→ 右上角 `+` → 把 `sr.conf` 地址粘到 URL → 下载 → 点一下这个配置选中它。
+方法一：Shadowrocket → 底部「配置」→ 右上角 `+` → 把 `sr_top500_banlist_ad.conf` 地址粘到 URL → 下载 → 点一下这个配置选中它。
 
 方法二：Safari 打开上面的地址后，选择「用 Shadowrocket 打开」。
 
@@ -538,14 +545,14 @@ GitHub 的定时任务在整点附近会排队，实际启动常在 08:05 之后
 2. `Settings → Actions → General → Workflow permissions` → **Read and write permissions**（否则无法推 `release`）；
 3. `Actions` → 构建规则 → `Run workflow`，等 1 分钟，`release` 分支自动出现；
 4. `Settings → Pages` → Source `Deploy from a branch` → Branch `release`、目录 `/ (root)` → Save；
-5. 一分钟后地址就绪：`https://<用户名>.github.io/<仓库名>/sr.conf`。
+5. 一分钟后地址就绪：`https://<用户名>.github.io/<仓库名>/sr_top500_banlist_ad.conf`（兼容副本 `sr.conf` 同时生成）。
 
 ### 本地构建（可选）
 
 需要 Python 3.10+：
 
 ```bash
-python3 scripts/build.py                                        # 生成 dist/sr.conf、custom.conf、meta.json
+python3 scripts/build.py                                        # 生成 dist/ 十套 .conf + 兼容副本 sr.conf + custom.conf + meta.json
 python3 scripts/command.py --title "add proxy a.com" --dry-run   # 预演一条指令，不写文件
 python3 scripts/command.py --title "list"                       # 查看三个列表
 ```
@@ -570,7 +577,7 @@ python3 scripts/command.py --title "list"                       # 查看三个�
 │   └── manual_reject.list       # 我的拒绝规则
 ├── scripts/
 │   ├── ruleslib.py              # 列表解析 / 规则生成（build 与 command 共用）
-│   ├── build.py                 # 合成 sr.conf + custom.conf + meta.json + index.html
+│   ├── build.py                 # 合成十套 .conf + 兼容副本 + custom.conf + meta.json + index.html
 │   └── command.py               # 把「一句话指令」翻译成列表改动
 ├── docs/
 │   └── index.html               # 网页控制台，构建时复制到 release 根目录

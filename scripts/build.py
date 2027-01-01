@@ -206,6 +206,12 @@ def build():
         )
         print(f"[完成] {file_name}：{v.get('name', '')} ← {base_from}（{full_conf.count(chr(10))} 行）")
 
+    # 兼容旧地址：默认那套额外写一份别名（默认 sr.conf），老地址不断
+    alias = (cfg.get("alias_rule") or "").strip()
+    if alias and alias != default_file:
+        (DIST / alias).write_text((DIST / default_file).read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"[完成] {alias}：{default_file} 的兼容副本（老地址继续可用）")
+
     snippet = (
         "# ============================================================\n"
         "# 仅包含「我的自定义规则」的片段，不含上游基线\n"
@@ -239,6 +245,8 @@ def build():
         html = index_src.read_text(encoding="utf-8")
         html = (
             html.replace("__REPO__", repo)
+            .replace("__RULE_URL__", f"{pages}/{default_file}")
+            .replace("__RULE_FILE__", default_file)
             .replace("__PAGES_BASE__", pages)
             .replace("__BUILD_TIME__", stamp)
             .replace("__COUNTS__", f"上次构建：代理 {counts.get('proxy', 0)} · 直连 {counts.get('direct', 0)} · 拒绝 {counts.get('reject', 0)}")

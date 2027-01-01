@@ -281,8 +281,8 @@
     <h2><i class="dot"></i>规则地址</h2>
     <p class="hint">小火箭 → 底部「配置」→ 右上角 + → 粘贴地址 → 下载 → 点选它生效。每天 08:05 自动重建。</p>
     <div class="urlbox">
-      <div class="tagline">sr.conf</div>
-      <code id="ruleUrl">__PAGES_BASE__/sr.conf</code>
+      <div class="tagline" id="ruleTag">__RULE_FILE__</div>
+      <code id="ruleUrl">__RULE_URL__</code>
     </div>
     <div class="actions grow" style="margin-top:12px">
       <button class="primary" id="copyBtn" style="flex:2" data-label="复制地址">复制地址</button>
@@ -372,7 +372,7 @@
   </section>
 
   <p class="foot">
-    改动写进仓库的 <code>source/*.list</code>，由 GitHub Actions 重建 <code>sr.conf</code>。<br>
+    改动写进仓库的 <code>source/*.list</code>，由 GitHub Actions 重建十套规则文件。<br>
     基线每日镜像自 Johnshall/Shadowrocket-ADBlock-Rules-Forever
   </p>
 </main>
@@ -2737,7 +2737,8 @@ var qrcode = function() {
       if ($("kvTime")) $("kvTime").textContent = m.build_time || "—";
       if ($("kvLines")) {
         var l = m.lines || {};
-        $("kvLines").textContent = (l["sr.conf"] ? l["sr.conf"].toLocaleString() : "—") + " 行（sr.conf）";
+        var df = (m.variants && m.variants[0] && m.variants[0].file) || "sr.conf";
+        $("kvLines").textContent = (l[df] ? l[df].toLocaleString() : "—") + " 行（" + df + "）";
       }
       var box = $("conflictBox");
       if (box && m.conflicts && m.conflicts.length) {

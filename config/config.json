@@ -10,12 +10,13 @@
     "reject": "Reject"
   },
   "output_rule": "sr.conf",
+  "alias_rule": "sr.conf",
   "output_snippet": "custom.conf",
   "cache_file": "cache/upstream.conf",
   "timezone_offset_hours": 8,
   "variants": [
     {
-      "file": "sr.conf",
+      "file": "sr_top500_banlist_ad.conf",
       "base": "base/sr_top500_banlist_ad.conf",
       "name": "黑名单 + 去广告",
       "desc": "默认直连，命中被墙名单才走代理，广告域名拒绝。日常最稳，默认用这套。",
