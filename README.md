@@ -92,95 +92,184 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 
 `config/config.json` 里配了 10 个 `variants`，每次构建**一次出 10 份成品**：每份都是「同一套我的自定义规则 + 另一套基线」。想换策略不用改文件、不用等构建，**在小火箭里换一条地址重新下载**就行。
 
-下面每条地址都是一个独立代码块，点右上角复制图标只复制这一条。
+**每套给两个地址，选一个用**：
+
+- **Pages 地址**（`yangsc6.github.io`）：快、稳，但走 CDN 缓存，刚构建完可能还要等一两分钟才更新。
+- **raw 地址**（`raw.githubusercontent.com/.../release/`）：不吃缓存，构建完立刻就是最新的，代价是偶尔会慢一点。
+
+每条地址都是独立代码块，点右上角复制图标只复制这一条；手机上长按代码块选「拷贝」。
 
 **① 黑名单 + 去广告（默认，日常用这套）**
 
 默认直连；命中被墙名单才走代理；广告域名直接拒绝。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
 ```
 
 **② 黑名单（不去广告）**
 
 同样默认直连、被墙才代理，但不拦广告，文件小很多（约 3 万行）。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_top500_banlist.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist.conf
 ```
 
 **③ 白名单 + 去广告**
 
 默认全部走代理；只把中国站点直连；并拦广告。适合全程挂梯子。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_top500_whitelist_ad.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_whitelist_ad.conf
 ```
 
 **④ 白名单（不去广告）**
 
 白名单策略的轻量版，只有几百行，不拦广告。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_top500_whitelist.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_whitelist.conf
 ```
 
 **⑤ 国内外划分 + 去广告**
 
 按地区分流：中国站点直连、境外站点代理；再拦广告。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_cnip_ad.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_cnip_ad.conf
 ```
 
 **⑥ 国内外划分（不去广告）**
 
 中国直连、境外代理，不拦广告，只有四百多行，体积最轻。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_cnip.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_cnip.conf
 ```
 
 **⑦ 回国 + 去广告**
 
 人在海外、挂国内节点时用：中国站点走代理，其余直连，并拦广告。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_backcn_ad.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_backcn_ad.conf
 ```
 
 **⑧ 全代理 + 去广告**
 
 除必须直连的少量地址外全部走代理，并拦广告。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_proxy_banad.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_proxy_banad.conf
 ```
 
 **⑨ 全直连 + 去广告**
 
 所有流量直连，只做广告拦截，等于给直连环境加一层屏蔽。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_direct_banad.conf
+```
+
+raw 地址（不吃缓存，更新即取最新）：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_direct_banad.conf
 ```
 
 **⑩ 只去广告（规则片段）**
 
 只有 `[Rule]` 段，**没有** `[General]`、没有 `FINAL`，不能单独当配置用，贴进自己已有配置里。
 
+Pages 地址：
+
 ```text
 https://yangsc6.github.io/myssrrule/sr_ad_only.conf
 ```
 
-**raw 版（不吃缓存，更新即取最新）**：把上面地址开头的 `https://yangsc6.github.io/myssrrule/` 换成 `https://raw.githubusercontent.com/yangsc6/myssrrule/release/`，**文件名不变**。例如默认那套：
+raw 地址（不吃缓存，更新即取最新）：
 
 ```text
-https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_ad_only.conf
 ```
 
-每份文件的条数、体积、生成时间都写在 `meta.json` 的 `variants` 里，网页控制台也有一张「换基线」卡片可直接复制。
+**怎么核对版本新旧**：`meta.json` 里 `variants` 每一条都带 `lines`（行数）、`size`（字节）和 `url_pages` / `url_raw`；raw 地址末尾加 `?t=随便一个数字` 也能强行绕过缓存。
+
+```text
+https://yangsc6.github.io/myssrrule/meta.json
+```
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
+```
+
+网页控制台顶部那张「换基线（每套一个地址）」卡里，每行都有**复制**和 **raw** 两个按钮，手机上点一下就能拿到对应地址。
 
 > 十份成品合计约 26 MB，仓库 `release` 分支每天 force push 覆盖，历史不累积。觉得占地方，可以把 `config/config.json` 里不用的 `variants` 项删掉，只留常用的几套。
 
