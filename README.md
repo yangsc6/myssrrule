@@ -231,97 +231,103 @@ Safari 里「分享 → 添加到主屏幕」，用起来接近 App。
 
 ## 换基线（我的规则叠加在什么之上）
 
-`config/config.json` 里的 `base_url` 决定基线。下面每一条基线都给了独立的代码块，**点右上角复制按钮，直接填进 `base_url`**（记得同时改 `base_name`）。
+基线文件**已经镜像到本仓的 `base` 分支**（每天 08:00 自动从上游同步，每次单提交 force push，不累积历史）。`config/config.json` 的 `base_url` 填下面这些**本仓相对路径**即可，构建时读镜像，不再实时依赖上游；上游哪天删库也不影响已镜像的内容。
+
+**①～⑩ 每条一个代码块，点右上角复制按钮，直接填进 `base_url`**（记得同时改 `base_name`）。
 
 **① 黑名单 + 去广告（当前默认）**
 
 代理：被墙的网站；直连：其余网站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf
+```text
+base/sr_top500_banlist_ad.conf
 ```
 
 **② 白名单 + 去广告**
 
 代理：其余境外网站；直连：中国网站 + top500 可直连的境外站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf
+```text
+base/sr_top500_whitelist_ad.conf
 ```
 
 **③ 国内外划分 + 去广告**
 
 代理：国外网站；直连：中国网站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip_ad.conf
+```text
+base/sr_cnip_ad.conf
 ```
 
 **④ 全局直连 + 去广告（只当去广告用）**
 
 代理：无；直连：全部
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_direct_banad.conf
+```text
+base/sr_direct_banad.conf
 ```
 
 **⑤ 全局代理 + 去广告**
 
 代理：全部；直连：仅局域网
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_proxy_banad.conf
+```text
+base/sr_proxy_banad.conf
 ```
 
 **⑥ 回国 + 去广告（人在海外）**
 
 代理：中国网站；直连：国外网站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_backcn_ad.conf
+```text
+base/sr_backcn_ad.conf
 ```
 
 **⑦ 仅去广告**
 
 代理：无；直连：无（只拦广告）
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_ad_only.conf
+```text
+base/sr_ad_only.conf
 ```
 
 **⑧ 黑名单（不带去广告）**
 
 代理：被墙的网站；直连：其余网站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist.conf
+```text
+base/sr_top500_banlist.conf
 ```
 
 **⑨ 白名单（不带去广告）**
 
 代理：其余境外网站；直连：中国网站 + top500 可直连
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist.conf
+```text
+base/sr_top500_whitelist.conf
 ```
 
 **⑩ 国内外划分（不带去广告）**
 
 代理：国外网站；直连：中国网站
 
-```
-https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip.conf
+```text
+base/sr_cnip.conf
 ```
 
-改完记得把同文件里的 `base_name` 一起改掉，构建横幅和 `meta.json` 里显示的就是新名字。
+镜像缺失或读取失败时，`build.py` 会按这个顺序兜底：`base_url_origin`（上游原文）→ `cache/upstream.conf`（Actions 缓存）→ 全都拿不到就中止，**不会发布残缺规则**。
+
+改完记得把同文件里的 `base_name` 一起改掉，构建横幅、`meta.json` 和 `sr.conf` 头部显示的就是新名字。
 
 例：换成白名单
 
 ```json
-"base_url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf",
-"base_name": "Johnshall/Shadowrocket-ADBlock-Rules-Forever（白名单 + 去广告）",
+"base_url": "base/sr_top500_whitelist_ad.conf",
+"base_url_origin": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf",
+"base_name": "yangsc6 基线（白名单 + 去广告）",
 ```
-> 上游的 `lazy.conf` / `lazy_group.conf` 带代理组定义，和这里的「纯规则叠加」不是一回事，直接当基线会缺策略组，想用请单独下载。
+
+> 上游的 `lazy.conf` / `lazy_group.conf` 带代理组定义，和这里的「纯规则叠加」不是一回事，没有镜像，想用请自己下载。
 
 ## 自动化细节
 
@@ -332,7 +338,8 @@ https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/r
 | 手动触发 | <https://github.com/yangsc6/myssrrule/actions/workflows/build.yml> → Run workflow |
 | 指令触发 | `.github/workflows/commands.yml` 处理 Issue，改完列表后自动调用一次构建 |
 | 发布方式 | 生成的 `dist/` 被强制推送到 `release` 分支（每次一个提交，不累积历史） |
-| 上游兜底 | 拉取基线失败时用 Actions 缓存里的上一份，避免发出残缺规则 |
+| 镜像基线 | `.github/workflows/mirror-base.yml`，`cron: "0 0 * * *"`（UTC）= 北京时间 **08:00**，把上游 10 份基线 force push 到 `base` 分支（单提交，约 20 MB） |
+| 基线兜底 | 本仓镜像 → `base_url_origin` 上游原文 → Actions 缓存，全都拿不到才中止，避免发出残缺规则 |
 
 GitHub 的定时任务在整点附近会排队，实际启动常在 08:05 之后几分钟，属正常现象。
 
