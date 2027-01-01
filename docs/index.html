@@ -4,164 +4,321 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="x-repo" content="__REPO__">
-<meta name="theme-color" content="#0a84ff">
-<title>Shadowrocket 规则控制台</title>
+<meta name="theme-color" content="#eef2ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>小火箭规则舱 · myssrrule</title>
 <style>
   :root{
-    --bg:#f2f3f7; --card:#ffffff; --text:#12161f; --sub:#6b7280; --line:#e6e8ee;
-    --accent:#0a84ff; --accent-soft:#e8f2ff; --danger:#e0342b; --ok:#1a9c63; --warn:#b26a00;
-    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.18);
+    --text:#0f172a; --sub:#4d5568; --faint:#7c8499;
+    --glass:rgba(255,255,255,.70); --glass-strong:rgba(255,255,255,.84);
+    --edge:rgba(255,255,255,.85); --line:rgba(15,23,42,.08);
+    --accent:#4f7cff; --accent2:#8a5cf6; --ok:#0f9d63; --danger:#dc3b32; --warn:#b26a00;
+    --shadow:0 18px 40px -22px rgba(23,37,84,.45);
+    --inset:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(15,23,42,.04);
+    --radius:22px;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0d1016; --card:#161b23; --text:#e8ecf3; --sub:#98a2b3; --line:#242c38;
-      --accent:#409cff; --accent-soft:#1a2637; --danger:#ff6b60; --ok:#3ddc97; --warn:#ffb84d;
-      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -18px rgba(0,0,0,.8);}
+    :root{
+      --text:#eef2ff; --sub:#9aa4bd; --faint:#78829b;
+      --glass:rgba(24,30,44,.62); --glass-strong:rgba(30,37,53,.78);
+      --edge:rgba(255,255,255,.10); --line:rgba(255,255,255,.09);
+      --accent:#6d95ff; --accent2:#a880ff; --ok:#3ddc97; --danger:#ff7b70; --warn:#ffc25c;
+      --shadow:0 20px 46px -24px rgba(0,0,0,.9);
+      --inset:inset 0 1px 0 rgba(255,255,255,.10);
+    }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;min-height:100%}
   body{
-    background:var(--bg); color:var(--text);
-    font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
-    padding:20px 14px 60px;
+    color:var(--text);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom));
+    background:#eef2fb;
+    -webkit-font-smoothing:antialiased;
   }
+  /* 背景光斑 */
+  body::before,body::after{
+    content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(46px);pointer-events:none;
+  }
+  body::before{
+    width:62vw;height:62vw;left:-18vw;top:-16vw;
+    background:radial-gradient(circle at 40% 40%,#8fb2ff 0%,#c9b6ff 46%,rgba(255,255,255,0) 72%);
+    opacity:.85;
+  }
+  body::after{
+    width:70vw;height:70vw;right:-24vw;top:36vh;
+    background:radial-gradient(circle at 50% 50%,#a9e7ff 0%,#d6c8ff 48%,rgba(255,255,255,0) 74%);
+    opacity:.7;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background:#0b1020}
+    body::before{background:radial-gradient(circle at 40% 40%,#27408f 0%,#3b2d7a 46%,rgba(0,0,0,0) 72%);opacity:.9}
+    body::after{background:radial-gradient(circle at 50% 50%,#12526b 0%,#33246b 48%,rgba(0,0,0,0) 74%);opacity:.8}
+  }
+
   main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-  .hero{padding:6px 4px 2px}
-  .hero h1{margin:0;font-size:24px;letter-spacing:-.3px}
-  .hero .sub{margin:6px 0 0;color:var(--sub);font-size:12.5px;word-break:break-all}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .chip{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:600}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
-  .card h2{margin:0 0 4px;font-size:15px;letter-spacing:.2px}
-  .card .hint{margin:0 0 12px;color:var(--sub);font-size:12.5px}
-  .row{display:flex;gap:8px;align-items:center}
-  input[type=text],input[type=password],textarea{
-    width:100%;font:inherit;color:var(--text);background:var(--bg);
-    border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;
+
+  /* 顶部 */
+  .hero{display:flex;gap:13px;align-items:center;padding:4px 6px 2px}
+  .logo svg{width:27px;height:27px;display:block}
+  .logo{
+    width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#5a83ff,#9061ff);
+    box-shadow:0 12px 26px -12px rgba(79,124,255,.85), inset 0 1px 0 rgba(255,255,255,.45);
   }
-  input:focus,textarea:focus{border-color:var(--accent);background:var(--card)}
-  textarea{min-height:78px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
-  label.field{display:block;margin-bottom:10px}
-  label.field span{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+  .hero h1{margin:0;font-size:22px;letter-spacing:-.4px;font-weight:750}
+  .hero .sub{margin:3px 0 0;color:var(--sub);font-size:12.5px;word-break:break-all;font-weight:500}
+
+  /* 计数 */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .stat{
+    background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:11px 6px;text-align:center;
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+    box-shadow:var(--shadow),var(--inset);
+  }
+  .stat b{display:block;font-size:21px;letter-spacing:-.5px;line-height:1.2}
+  .stat span{font-size:11.5px;color:var(--sub);font-weight:600}
+
+  /* 玻璃卡 */
+  .card{
+    position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:var(--radius);
+    padding:16px;
+    -webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%);
+    box-shadow:var(--shadow),var(--inset);
+  }
+  .card h2{margin:0 0 3px;font-size:15.5px;letter-spacing:.1px;font-weight:720;display:flex;align-items:center;gap:7px}
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(140deg,var(--accent),var(--accent2));flex:none}
+  .card .hint{margin:0 0 13px;color:var(--sub);font-size:12.5px;line-height:1.65}
+
+  /* 地址块 */
+  .urlbox{
+    background:var(--glass-strong);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .urlbox .tagline{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+  .urlbox code{
+    display:block;word-break:break-all;line-height:1.55;font-size:13px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);font-weight:600;
+  }
+
   button{
-    font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);
-    background:var(--card);color:var(--text);padding:9px 14px;cursor:pointer;white-space:nowrap;
+    font:inherit;font-weight:650;border-radius:14px;border:1px solid var(--line);
+    background:var(--glass-strong);color:var(--text);padding:11px 16px;cursor:pointer;
+    -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:0 6px 16px -12px rgba(23,37,84,.5), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s ease, box-shadow .18s ease, opacity .18s ease;
+    white-space:nowrap;
   }
-  button:active{transform:scale(.985)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.ghost{background:transparent}
-  button.danger{color:var(--danger);border-color:var(--line)}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  .urlbox{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-  .urlbox code{flex:1;min-width:0;word-break:break-all;line-height:1.5;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
-  .tabs{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:12px;margin:2px 0 12px}
-  .tabs button{flex:1;background:transparent;border:none;padding:8px 0;font-size:13.5px;color:var(--sub)}
-  .tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.12)}
-  .list{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto}
-  .item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13.5px}
+  button:active{transform:scale(.975)}
+  button.primary{
+    background:linear-gradient(140deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;
+    box-shadow:0 14px 30px -14px rgba(79,124,255,.95), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  button.danger{color:var(--danger)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.wide{width:100%;padding:14px 16px;font-size:15.5px;border-radius:16px}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .actions.grow > button{flex:1;min-width:130px}
+
+  input[type=text],input[type=password],textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--glass-strong);
+    border:1px solid var(--line);border-radius:14px;padding:11px 13px;outline:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.18)}
+  textarea{min-height:86px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+  label.field{display:block;margin-bottom:11px}
+  label.field > span{display:block;font-size:12px;color:var(--sub);margin-bottom:7px;font-weight:600}
+
+  /* 折叠设置 */
+  details.setting{border:1px solid var(--line);border-radius:16px;background:var(--glass-strong);padding:0 14px}
+  details.setting summary{
+    list-style:none;cursor:pointer;padding:14px 0;font-size:14.5px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  details.setting summary::-webkit-details-marker{display:none}
+  details.setting summary::after{content:"展开";font-size:12px;color:var(--accent);font-weight:700}
+  details.setting[open] summary::after{content:"收起"}
+  details.setting .body{padding-bottom:15px}
+
+  /* Tabs */
+  .tabs{
+    display:flex;gap:5px;background:var(--glass-strong);border:1px solid var(--line);
+    padding:5px;border-radius:16px;margin:2px 0 12px;
+  }
+  .tabs button{
+    flex:1;background:transparent;border:none;box-shadow:none;padding:10px 4px;font-size:13.5px;color:var(--sub);
+    border-radius:12px;
+  }
+  .tabs button.on{
+    background:linear-gradient(140deg,rgba(79,124,255,.95),rgba(138,92,246,.95));color:#fff;
+    box-shadow:0 10px 22px -14px rgba(79,124,255,.9), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .tabs button span{font-variant-numeric:tabular-nums;opacity:.9}
+
+  /* 列表 */
+  .list{
+    border:1px solid var(--line);border-radius:16px;overflow:hidden;max-height:46vh;overflow-y:auto;
+    background:var(--glass-strong);
+  }
+  .item{
+    display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px;
+  }
   .item:last-child{border-bottom:none}
-  .item code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .item .kind{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-  .item input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-  .empty{padding:22px;text-align:center;color:var(--sub);font-size:13px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .status{
-    margin-top:12px;font-size:12.5px;color:var(--sub);max-height:180px;overflow:auto;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;
+  .item code{
+    flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:600;
   }
+  .item .kind{
+    font-size:10.5px;font-weight:700;color:var(--accent);border:1px solid rgba(79,124,255,.35);
+    background:rgba(79,124,255,.10);border-radius:8px;padding:2px 7px;flex:none;
+  }
+  .item input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none}
+  .item button{padding:5px 11px;border-radius:10px;font-size:12.5px;min-width:0}
+  .empty{padding:26px 18px;text-align:center;color:var(--sub);font-size:13px}
+
+  /* 状态输出 */
+  .status{
+    margin-top:12px;padding:11px 13px;border-radius:14px;background:rgba(15,23,42,.04);
+    font-size:12px;color:var(--sub);max-height:170px;overflow:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;
+    border:1px solid var(--line);
+  }
+  @media (prefers-color-scheme: dark){ .status{background:rgba(255,255,255,.05)} }
   .status .err{color:var(--danger)}
   .status .ok{color:var(--ok)}
-  details.setting{border:1px solid var(--line);border-radius:12px;padding:0 14px}
-  details.setting summary{list-style:none;cursor:pointer;padding:13px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
-  details.setting summary::-webkit-details-marker{display:none}
-  details.setting summary::after{content:"展开";font-size:12px;color:var(--accent);font-weight:500}
-  details.setting[open] summary::after{content:"收起"}
-  details.setting .body{padding-bottom:14px}
-  .foot{color:var(--sub);font-size:12px;text-align:center;line-height:1.8}
+  .status:empty{display:none}
+
+  /* 信息表 */
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px}
+  .kv dt{color:var(--sub);font-weight:600}
+  .kv dd{margin:0;font-weight:600;word-break:break-all}
+  .kv dd code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+
+  .conflict{
+    margin-top:11px;padding:11px 13px;border-radius:14px;font-size:12.5px;line-height:1.6;
+    background:rgba(178,106,0,.10);border:1px solid rgba(178,106,0,.28);color:var(--warn);
+  }
+
+  .steps{margin:0;padding-left:20px;color:var(--sub);font-size:13px}
+  .steps li{margin:6px 0}
+  .steps b{color:var(--text)}
+  .steps code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--accent)}
+
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;line-height:1.85;padding:4px 6px 0}
   .foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .steps{margin:0;padding-left:18px;color:var(--sub);font-size:12.5px}
-  .steps li{margin:4px 0}
+
+  .copied{color:var(--ok)!important}
 </style>
 </head>
 <body>
 <main>
   <div class="hero">
-    <h1>小火箭规则控制台</h1>
-    <p class="sub">__REPO__ ・ 构建于 __BUILD_TIME__</p>
-    <div class="chips">
-      <span class="chip">__COUNTS__</span>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+    <div>
+      <h1>小火箭规则舱</h1>
+      <p class="sub">__REPO__ · 构建于 __BUILD_TIME__</p>
     </div>
   </div>
 
-  <!-- ===== 规则地址 ===== -->
+  <div class="stats">
+    <div class="stat"><b id="cntProxy">–</b><span>代理</span></div>
+    <div class="stat"><b id="cntDirect">–</b><span>直连</span></div>
+    <div class="stat"><b id="cntReject">–</b><span>拒绝</span></div>
+  </div>
+
+  <!-- 规则地址 -->
   <section class="card">
-    <h2>规则地址</h2>
-    <p class="hint">小火箭 → 配置 → 右上角 + → 粘贴地址 → 下载。之后每天 08:05 自动构建新版。</p>
+    <h2><i class="dot"></i>规则地址</h2>
+    <p class="hint">小火箭 → 底部「配置」→ 右上角 + → 粘贴地址 → 下载 → 点选它生效。每天 08:05 自动重建。</p>
     <div class="urlbox">
+      <div class="tagline">sr.conf</div>
       <code id="ruleUrl">__PAGES_BASE__/sr.conf</code>
-      <button class="ghost" id="copyBtn">复制</button>
     </div>
-    <div class="actions">
-      <button class="ghost" id="openRaw">打开纯文本</button>
-      <button class="ghost" id="rebuildBtn">立即重建</button>
+    <div class="actions grow" style="margin-top:12px">
+      <button class="primary wide" id="copyBtn">复制地址</button>
+    </div>
+    <div class="actions grow">
+      <button id="openRaw">打开纯文本</button>
+      <button id="rebuildBtn">立即重建</button>
     </div>
     <div class="status" id="status"></div>
   </section>
 
-  <!-- ===== 设置 ===== -->
+  <!-- 构建信息 -->
   <section class="card">
-    <h2>连接仓库</h2>
-    <p class="hint">要在这里直接改列表，需要一个只对本仓库有 Issues / Contents 权限的 Token；只用快捷指令的话不需要它。</p>
+    <h2><i class="dot"></i>这次构建</h2>
+    <p class="hint" id="buildSummary">__COUNTS__</p>
+    <dl class="kv" id="kvBox">
+      <dt>基线</dt><dd id="kvBase">—</dd>
+      <dt>生成时间</dt><dd id="kvTime">__BUILD_TIME__</dd>
+      <dt>文件行数</dt><dd id="kvLines">—</dd>
+    </dl>
+    <div class="conflict" id="conflictBox" hidden></div>
+    <div class="actions">
+      <button id="openMeta">查看 meta.json</button>
+    </div>
+  </section>
+
+  <!-- 连接仓库 -->
+  <section class="card">
+    <h2><i class="dot"></i>连接仓库</h2>
+    <p class="hint">要在这个页面直接改列表才需要 Token（fine-grained，只勾本仓库的 Contents: Read and write）；只用快捷指令可以不填。</p>
     <details class="setting">
       <summary>仓库与 Token 设置</summary>
       <div class="body">
         <label class="field"><span>仓库（owner/repo）</span>
           <input type="text" id="repoInput" placeholder="yourname/shadowrocket-rules" autocomplete="off" spellcheck="false">
         </label>
-        <label class="field"><span>GitHub Token（fine-grained，只勾 Contents: Read and write）</span>
+        <label class="field"><span>GitHub Token</span>
           <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
         </label>
-        <div class="actions">
+        <div class="actions grow">
           <button class="primary" id="saveToken">保存并读取列表</button>
-          <button class="ghost" id="clearToken">清除</button>
+          <button id="clearToken">清除</button>
         </div>
-        <p class="hint" style="margin:12px 0 0">Token 只存在本机浏览器（localStorage），不会上传到任何第三方。</p>
+        <p class="hint" style="margin:12px 0 0">Token 只存在本机浏览器（localStorage），不上传任何第三方。</p>
       </div>
     </details>
   </section>
 
-  <!-- ===== 列表管理 ===== -->
+  <!-- 列表管理 -->
   <section class="card">
-    <h2>规则列表</h2>
-    <p class="hint">点一下列表项即选中；勾选后可以批量删除。新增支持 <code>a.com</code>、<code>*.a.com</code>、<code>=a.com</code>、<code>kw:ad</code>、<code>ip:1.2.3.0/24</code>。</p>
+    <h2><i class="dot"></i>规则列表</h2>
+    <p class="hint">点条目即勾选，可批量删。新增支持 <code>a.com</code>、<code>*.a.com</code>、<code>=a.com</code>、<code>kw:ad</code>、<code>ip:1.2.3.0/24</code>。</p>
     <div class="tabs" id="tabs">
       <button data-kind="proxy" class="on">代理 <span data-count="proxy">0</span></button>
       <button data-kind="direct">直连 <span data-count="direct">0</span></button>
       <button data-kind="reject">拒绝 <span data-count="reject">0</span></button>
     </div>
-    <div class="list" id="list"><div class="empty">先在上面填写仓库与 Token</div></div>
-    <div class="actions">
-      <button class="ghost" id="selectAll">全选</button>
+    <div class="list" id="list"><div class="empty">先在上面填仓库与 Token，再点「保存并读取列表」</div></div>
+    <div class="actions grow">
+      <button id="selectAll">全选</button>
       <button class="danger" id="deleteSelected">删除所选</button>
+      <button id="reloadBtn">重新读取</button>
     </div>
-    <label class="field" style="margin-top:14px"><span>新增规则（一行一个）</span>
+    <label class="field" style="margin-top:15px"><span>新增规则（一行一个）</span>
       <textarea id="addInput" placeholder="example.com&#10;*.ads.example.com&#10;=mail.example.com" spellcheck="false"></textarea>
     </label>
     <div class="actions">
-      <button class="primary" id="addBtn">添加并保存</button>
-      <button class="ghost" id="reloadBtn">重新读取</button>
+      <button class="primary wide" id="addBtn">添加并保存</button>
     </div>
   </section>
 
-  <!-- ===== 使用说明 ===== -->
+  <!-- 说明 -->
   <section class="card">
-    <h2>两种改规则的方式</h2>
+    <h2><i class="dot"></i>两种改法</h2>
     <ol class="steps">
-      <li><b>快捷指令</b>：手机「快捷指令」里运行，提交一句指令（如 <code>add proxy a.com</code>），自动化改列表、重建配置，全程不打开网页。搭建方法见仓库 README。</li>
-      <li><b>本页面</b>：填一次 Token，之后随时增删、批量清理，适合坐下来整理规则。</li>
+      <li><b>快捷指令</b>：手机里跑一次，提交 <code>add proxy a.com</code> 这样的指令，自动改列表并重建，不用打开网页。</li>
+      <li><b>这个页面</b>：填一次 Token，后面随时增删、批量清理，适合坐下来整理。</li>
     </ol>
   </section>
 
-  <p class="foot">所有改动都会写进仓库的 <code>source/*.list</code>，再由 GitHub Actions 重建 <code>sr.conf</code>。<br>规则基线来自 Johnshall/Shadowrocket-ADBlock-Rules-Forever。</p>
+  <p class="foot">
+    改动写进仓库的 <code>source/*.list</code>，由 GitHub Actions 重建 <code>sr.conf</code>。<br>
+    基线每日镜像自 Johnshall/Shadowrocket-ADBlock-Rules-Forever
+  </p>
 </main>
 
 <script>
@@ -169,7 +326,7 @@
   "use strict";
 
   var DEFAULT_REPO = (document.querySelector('meta[name="x-repo"]') || {}).content || "";
-  if (/^__[A-Z_]+__$/.test(DEFAULT_REPO)) DEFAULT_REPO = ""; // 构建时未注入仓库名（本地打开）
+  if (/^__[A-Z_]+__$/.test(DEFAULT_REPO)) DEFAULT_REPO = "";
 
   var KINDS = { proxy: "代理", direct: "直连", reject: "拒绝" };
   var FILES = {
@@ -191,6 +348,36 @@
     line.textContent = "[" + t + "] " + msg;
     statusBox.appendChild(line);
     statusBox.scrollTop = statusBox.scrollHeight;
+  }
+
+  /* ---- 构建信息（读同目录 meta.json） ---- */
+  function loadMeta() {
+    fetch("meta.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (m) {
+      if (!m) return;
+      var c = m.counts || {};
+      if ($("cntProxy")) $("cntProxy").textContent = c.proxy != null ? c.proxy : "–";
+      if ($("cntDirect")) $("cntDirect").textContent = c.direct != null ? c.direct : "–";
+      if ($("cntReject")) $("cntReject").textContent = c.reject != null ? c.reject : "–";
+      if ($("buildSummary")) {
+        $("buildSummary").textContent = "代理 " + (c.proxy || 0) + " 条 · 直连 " + (c.direct || 0) +
+          " 条 · 拒绝 " + (c.reject || 0) + " 条，共 " + ((c.proxy || 0) + (c.direct || 0) + (c.reject || 0)) + " 条自定义规则";
+      }
+      if ($("kvBase")) $("kvBase").textContent = m.base || "—";
+      if ($("kvTime")) $("kvTime").textContent = m.build_time || "—";
+      if ($("kvLines")) {
+        var l = m.lines || {};
+        $("kvLines").textContent = (l["sr.conf"] ? l["sr.conf"].toLocaleString() : "—") + " 行（sr.conf）";
+      }
+      var box = $("conflictBox");
+      if (box && m.conflicts && m.conflicts.length) {
+        box.hidden = false;
+        box.textContent = "有 " + m.conflicts.length + " 个条目在多个列表重复，已按 拒绝 > 直连 > 代理 保留：" +
+          m.conflicts.slice(0, 5).map(function (x) { return x.domain; }).join("、") +
+          (m.conflicts.length > 5 ? " 等" : "");
+      }
+    }).catch(function () { /* 读不到就保留构建时注入的信息 */ });
   }
 
   function loadSettings() {
@@ -359,7 +546,7 @@
       b.classList.toggle("on", b.getAttribute("data-kind") === state.active);
     });
     if (!file) {
-      box.innerHTML = '<div class="empty">先在上面填写仓库与 Token</div>';
+      box.innerHTML = '<div class="empty">先在上面填仓库与 Token，再点「保存并读取列表」</div>';
       return;
     }
     if (!file.entries.length) {
@@ -383,9 +570,7 @@
       tag.className = "kind";
       tag.textContent = kind;
       var del = document.createElement("button");
-      del.className = "ghost";
       del.textContent = "删";
-      del.style.padding = "4px 10px";
       del.onclick = function () {
         removeEntries([entry]);
       };
@@ -492,7 +677,13 @@
 
   $("copyBtn").onclick = function () {
     var text = $("ruleUrl").textContent;
-    var done = function () { log("规则地址已复制", "ok"); };
+    var btn = $("copyBtn");
+    var done = function () {
+      log("规则地址已复制", "ok");
+      btn.textContent = "已复制 ✓";
+      btn.classList.add("copied");
+      setTimeout(function () { btn.textContent = "复制地址"; btn.classList.remove("copied"); }, 1600);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { window.prompt("复制这个地址：", text); });
     } else {
@@ -504,12 +695,17 @@
     window.open($("ruleUrl").textContent, "_blank");
   };
 
+  $("openMeta").onclick = function () {
+    window.open("meta.json", "_blank");
+  };
+
   $("rebuildBtn").onclick = function () {
     if (!state.token) { log("触发重建需要 Token（或等每天 08:05 自动构建）", "err"); return; }
     log("请求重建…");
     triggerBuild();
   };
 
+  loadMeta();
   loadSettings();
   log("控制台已就绪" + (state.token ? "，正在读取列表…" : ""));
   if (state.token) loadAll();
