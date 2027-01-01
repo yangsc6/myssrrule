@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""构建 Shadowrocket 规则文件。
+"""构建 Shadowrocket 规则文件（一次产出多套基线版本）。
 
 流程：
   1. 读取 source/manual_proxy.list、manual_direct.list、manual_reject.list；
-  2. 取基线配置：优先本仓 base/ 镜像 → 上游原文 → 上次缓存，全部失败则中止（不发布残缺规则）；
-  3. 把「我的自定义规则」插到 [Rule] 段最前面（自定义优先于基线）；
-  4. 输出到 dist/：sr.conf（完整可用配置）、custom.conf（规则片段）、meta.json、index.html。
+  2. 按 config/config.json 的 variants 列表逐个取基线：优先本仓 base/ 镜像 → 上游原文 → 本地缓存，
+     全部失败则中止（不发布残缺规则）；
+  3. 把「我的自定义规则」插到每份基线 [Rule] 段最前面（自定义优先于基线）；
+  4. 输出到 dist/：sr.conf（默认那套）+ 其余基线各自的 .conf、custom.conf（规则片段）、meta.json、index.html。
 
 本地运行：python3 scripts/build.py
 """
@@ -15,9 +16,7 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import sys
-import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -37,18 +36,33 @@ def load_config():
     return cfg
 
 
+def variants_of(cfg):
+    """返回要产出的成套版本；没配 variants 时退回「只出一份 sr.conf」的老行为。"""
+    vs = cfg.get("variants") or []
+    if vs:
+        return vs
+    return [
+        {
+            "file": cfg.get("output_rule", "sr.conf"),
+            "base": cfg.get("base_url", ""),
+            "name": cfg.get("base_name", "上游配置"),
+            "desc": "",
+        }
+    ]
+
+
 def _looks_like_conf(text: str) -> bool:
     return "[Rule]" in text and len(text) >= 1000
 
 
-def fetch(cfg, cache: Path, timeout: int = 60) -> tuple[str, str]:
-    """取基线配置：优先本仓镜像（base/），其次上游原文，最后本地缓存。
+def fetch(local: str, origin: str, cache: Path, timeout: int = 60) -> tuple[str, str]:
+    """取一份基线配置：优先本仓镜像（base/），其次上游原文，最后本地缓存。
 
     返回 (内容, 来源说明)。全部失败则中止，避免发布残缺规则。
     """
     cache.parent.mkdir(parents=True, exist_ok=True)
-    local = (cfg.get("base_url") or "").strip()
-    origin = (cfg.get("base_url_origin") or "").strip()
+    local = (local or "").strip()
+    origin = (origin or "").strip()
 
     if local and not local.startswith(("http://", "https://")):
         # 本仓镜像：base 分支每天同步下来的文件
@@ -133,33 +147,64 @@ def build():
     repo = cfg["repo"]
     policies = cfg.get("policies", {})
     tz = timezone(timedelta(hours=cfg.get("timezone_offset_hours", 8)))
+    upstream_base = (cfg.get("upstream_base") or "").strip()
+    if upstream_base and not upstream_base.endswith("/"):
+        upstream_base += "/"
 
     data, conflicts = ruleslib.load_all(ROOT / "source")
     counts = {t: len(v) for t, v in data.items()}
     block = ruleslib.build_rule_block(data, policies)
 
-    base_text, base_from = fetch(cfg, ROOT / cfg.get("cache_file", "cache/upstream.conf"))
-    base_text = take_over_header(base_text)
-
     now = datetime.now(tz)
     stamp = now.strftime("%Y-%m-%d %H:%M")
-    pages = f"https://{(repo.split('/')[0]).lower()}.github.io/{repo.split('/')[-1]}"
-    banner = "\n".join(
-        [
-            "# ============================================================",
-            "# 我的 Shadowrocket 规则 —— 自动构建产物，请勿直接修改本文件",
-            f"# 仓库：https://github.com/{repo}",
-            f"# 构建时间：{stamp}（UTC+8）",
-            f"# 基线：{cfg.get('base_name', '上游配置')}（{base_from}）",
-            f"# 自定义规则：代理 {counts.get('proxy', 0)} 条 / 直连 {counts.get('direct', 0)} 条 / 拒绝 {counts.get('reject', 0)} 条",
-            f"# 修改入口：https://github.com/{repo}/tree/main/source",
-            "# ============================================================",
-        ]
-    )
+    owner, name = repo.split("/")
+    pages = f"https://{owner.lower()}.github.io/{name}"
 
     DIST.mkdir(parents=True, exist_ok=True)
-    full_conf = insert_rules(base_text, block, banner)
-    (DIST / cfg.get("output_rule", "sr.conf")).write_text(full_conf, encoding="utf-8")
+    variants = variants_of(cfg)
+    default_file = variants[0]["file"]
+    produced = []
+
+    for i, v in enumerate(variants):
+        file_name = v.get("file") or default_file
+        local = (v.get("base") or "").strip()
+        origin = (v.get("origin") or "").strip()
+        if not origin and upstream_base and local:
+            origin = upstream_base + Path(local).name
+        cache = ROOT / (cfg.get("cache_file", "cache/upstream.conf") if i == 0 else f"cache/{file_name}.conf")
+
+        base_text, base_from = fetch(local, origin, cache)
+        base_text = take_over_header(base_text)
+
+        banner = "\n".join(
+            [
+                "# ============================================================",
+                "# 我的 Shadowrocket 规则 —— 自动构建产物，请勿直接修改本文件",
+                f"# 仓库：https://github.com/{repo}",
+                f"# 构建时间：{stamp}（UTC+8）",
+                f"# 基线：{v.get('name', '上游配置')}（{base_from}）",
+                f"# 自定义规则：代理 {counts.get('proxy', 0)} 条 / 直连 {counts.get('direct', 0)} 条 / 拒绝 {counts.get('reject', 0)} 条",
+                f"# 修改入口：https://github.com/{repo}/tree/main/source",
+                "# ============================================================",
+            ]
+        )
+        full_conf = insert_rules(base_text, block, banner)
+        (DIST / file_name).write_text(full_conf, encoding="utf-8")
+        produced.append(
+            {
+                "file": file_name,
+                "name": v.get("name", ""),
+                "desc": v.get("desc", ""),
+                "badge": v.get("badge", ""),
+                "base": local,
+                "base_from": base_from,
+                "lines": full_conf.count("\n"),
+                "size": len(full_conf.encode("utf-8")),
+                "url_pages": f"{pages}/{file_name}",
+                "url_raw": f"https://raw.githubusercontent.com/{repo}/release/{file_name}",
+            }
+        )
+        print(f"[完成] {file_name}：{v.get('name', '')} ← {base_from}（{full_conf.count(chr(10))} 行）")
 
     snippet = (
         "# ============================================================\n"
@@ -176,14 +221,15 @@ def build():
         "repo": repo,
         "build_time": now.strftime("%Y-%m-%d %H:%M:%S"),
         "build_time_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
-        "base": cfg.get("base_name", ""),
-        "base_from": base_from,
+        "base": produced[0]["name"],
+        "base_from": produced[0]["base_from"],
         "counts": counts,
-        "lines": {"sr.conf": full_conf.count("\n"), "custom.conf": snippet.count("\n")},
+        "lines": {p["file"]: p["lines"] for p in produced},
         "urls": {
-            "pages": f"{pages}/{cfg.get('output_rule', 'sr.conf')}",
-            "raw": f"https://raw.githubusercontent.com/{repo}/release/{cfg.get('output_rule', 'sr.conf')}",
+            "pages": f"{pages}/{default_file}",
+            "raw": f"https://raw.githubusercontent.com/{repo}/release/{default_file}",
         },
+        "variants": produced,
         "conflicts": [{"domain": d, "kept": a, "ignored": b} for d, a, b in conflicts],
     }
     (DIST / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -199,12 +245,12 @@ def build():
         )
         (DIST / "index.html").write_text(html, encoding="utf-8")
 
-    print(f"[完成] 自定义规则 {len(block)} 条：{counts}")
+    print(f"[完成] 共 {len(produced)} 套配置，自定义规则 {len(block)} 条：{counts}")
     if conflicts:
         print(f"[提示] 有 {len(conflicts)} 个条目在多个列表里重复，已按 拒绝 > 直连 > 代理 保留：")
         for domain, kept, ignored in conflicts[:10]:
             print(f"       {domain}：保留 {kept}，忽略 {ignored}")
-    print(f"[完成] 输出目录：{DIST}（{full_conf.count(chr(10))} 行）")
+    print(f"[完成] 输出目录：{DIST}")
 
 
 if __name__ == "__main__":

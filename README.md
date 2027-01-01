@@ -86,6 +86,104 @@ https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 | `custom.conf` | 只有我加的三类规则 | 已经有别的配置、只想叠加我的规则 |
 | `index.html` | 网页控制台 | 手机/电脑上批量整理规则 |
 | `meta.json` | 构建时间、条数、冲突 | 想知道「到底有没有生效」 |
+| `sr_top500_*.conf` / `sr_cnip*.conf` 等 | 其他基线的成品（共 10 套） | 想换策略时直接换地址，见上一节 |
+
+## 十套基线，各一个地址（不用改 config）
+
+`config/config.json` 里配了 10 个 `variants`，每次构建**一次出 10 份成品**：每份都是「同一套我的自定义规则 + 另一套基线」。想换策略不用改文件、不用等构建，**在小火箭里换一条地址重新下载**就行。
+
+下面每条地址都是一个独立代码块，点右上角复制图标只复制这一条。
+
+**① 黑名单 + 去广告（默认，日常用这套）**
+
+默认直连；命中被墙名单才走代理；广告域名直接拒绝。
+
+```text
+https://yangsc6.github.io/myssrrule/sr.conf
+```
+
+**② 黑名单（不去广告）**
+
+同样默认直连、被墙才代理，但不拦广告，文件小很多（约 3 万行）。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_top500_banlist.conf
+```
+
+**③ 白名单 + 去广告**
+
+默认全部走代理；只把中国站点直连；并拦广告。适合全程挂梯子。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_top500_whitelist_ad.conf
+```
+
+**④ 白名单（不去广告）**
+
+白名单策略的轻量版，只有几百行，不拦广告。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_top500_whitelist.conf
+```
+
+**⑤ 国内外划分 + 去广告**
+
+按地区分流：中国站点直连、境外站点代理；再拦广告。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_cnip_ad.conf
+```
+
+**⑥ 国内外划分（不去广告）**
+
+中国直连、境外代理，不拦广告，只有四百多行，体积最轻。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_cnip.conf
+```
+
+**⑦ 回国 + 去广告**
+
+人在海外、挂国内节点时用：中国站点走代理，其余直连，并拦广告。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_backcn_ad.conf
+```
+
+**⑧ 全代理 + 去广告**
+
+除必须直连的少量地址外全部走代理，并拦广告。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_proxy_banad.conf
+```
+
+**⑨ 全直连 + 去广告**
+
+所有流量直连，只做广告拦截，等于给直连环境加一层屏蔽。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_direct_banad.conf
+```
+
+**⑩ 只去广告（规则片段）**
+
+只有 `[Rule]` 段，**没有** `[General]`、没有 `FINAL`，不能单独当配置用，贴进自己已有配置里。
+
+```text
+https://yangsc6.github.io/myssrrule/sr_ad_only.conf
+```
+
+**raw 版（不吃缓存，更新即取最新）**：把上面地址开头的 `https://yangsc6.github.io/myssrrule/` 换成 `https://raw.githubusercontent.com/yangsc6/myssrrule/release/`，**文件名不变**。例如默认那套：
+
+```text
+https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
+```
+
+每份文件的条数、体积、生成时间都写在 `meta.json` 的 `variants` 里，网页控制台也有一张「换基线」卡片可直接复制。
+
+> 十份成品合计约 26 MB，仓库 `release` 分支每天 force push 覆盖，历史不累积。觉得占地方，可以把 `config/config.json` 里不用的 `variants` 项删掉，只留常用的几套。
+
 
 ## 规则使用方法
 
@@ -230,6 +328,8 @@ Safari 里「分享 → 添加到主屏幕」，用起来接近 App。
 也可以在手机上直接开 Issue：<https://github.com/yangsc6/myssrrule/issues/new>，效果和快捷指令完全一样。
 
 ## 换基线（我的规则叠加在什么之上）
+
+> 只想换成品、不想动仓库：看上面「十套基线，各一个地址」。这一节讲的是改 `config.json` 自己定义基线的办法（比如上游新出的文件、或你 fork 的版本）。
 
 基线文件**已经镜像到本仓的 `base` 分支**（每天 08:00 自动从上游同步，每次单提交 force push，不累积历史）。`config/config.json` 的 `base_url` 填下面这些**本仓相对路径**即可，构建时读镜像，不再实时依赖上游；上游哪天删库也不影响已镜像的内容。
 

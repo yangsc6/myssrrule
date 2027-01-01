@@ -3,6 +3,7 @@
   "base_url": "base/sr_top500_banlist_ad.conf",
   "base_url_origin": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf",
   "base_name": "yangsc6 基线（黑名单 + 去广告）",
+  "upstream_base": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/",
   "policies": {
     "proxy": "Proxy",
     "direct": "direct",
@@ -11,5 +12,77 @@
   "output_rule": "sr.conf",
   "output_snippet": "custom.conf",
   "cache_file": "cache/upstream.conf",
-  "timezone_offset_hours": 8
+  "timezone_offset_hours": 8,
+  "variants": [
+    {
+      "file": "sr.conf",
+      "base": "base/sr_top500_banlist_ad.conf",
+      "name": "黑名单 + 去广告",
+      "desc": "默认直连，命中被墙名单才走代理，广告域名拒绝。日常最稳，默认用这套。",
+      "badge": "推荐"
+    },
+    {
+      "file": "sr_top500_banlist.conf",
+      "base": "base/sr_top500_banlist.conf",
+      "name": "黑名单（不去广告）",
+      "desc": "同样默认直连、被墙才代理，但不拦广告，体积小很多。",
+      "badge": ""
+    },
+    {
+      "file": "sr_top500_whitelist_ad.conf",
+      "base": "base/sr_top500_whitelist_ad.conf",
+      "name": "白名单 + 去广告",
+      "desc": "默认全部走代理，只把中国站点直连，并拦广告。适合全程挂梯子。",
+      "badge": ""
+    },
+    {
+      "file": "sr_top500_whitelist.conf",
+      "base": "base/sr_top500_whitelist.conf",
+      "name": "白名单（不去广告）",
+      "desc": "白名单策略的轻量版，只有几百行，不拦广告。",
+      "badge": ""
+    },
+    {
+      "file": "sr_cnip_ad.conf",
+      "base": "base/sr_cnip_ad.conf",
+      "name": "国内外划分 + 去广告",
+      "desc": "按地区分流：中国站点直连，境外站点代理，再拦广告。",
+      "badge": ""
+    },
+    {
+      "file": "sr_cnip.conf",
+      "base": "base/sr_cnip.conf",
+      "name": "国内外划分（不去广告）",
+      "desc": "中国直连、境外代理，不拦广告，只有四百多行，体积最轻。",
+      "badge": ""
+    },
+    {
+      "file": "sr_backcn_ad.conf",
+      "base": "base/sr_backcn_ad.conf",
+      "name": "回国 + 去广告",
+      "desc": "人在海外时用国内节点：中国站点走代理，其余直连，并拦广告。",
+      "badge": ""
+    },
+    {
+      "file": "sr_proxy_banad.conf",
+      "base": "base/sr_proxy_banad.conf",
+      "name": "全代理 + 去广告",
+      "desc": "除必须直连的少量地址外全部走代理，并拦广告。",
+      "badge": ""
+    },
+    {
+      "file": "sr_direct_banad.conf",
+      "base": "base/sr_direct_banad.conf",
+      "name": "全直连 + 去广告",
+      "desc": "所有流量直连，只做广告拦截，等于给直连环境加一层屏蔽。",
+      "badge": ""
+    },
+    {
+      "file": "sr_ad_only.conf",
+      "base": "base/sr_ad_only.conf",
+      "name": "只去广告（规则片段）",
+      "desc": "只有 [Rule] 段，不含代理与 DNS 设置，贴进自己已有配置里用。",
+      "badge": ""
+    }
+  ]
 }

@@ -206,6 +206,28 @@
   .steps b{color:var(--text)}
   .steps code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--accent)}
 
+
+  /* 换基线列表 */
+  .vlist{display:flex;flex-direction:column;gap:11px}
+  .vitem{border:1px solid var(--line);border-radius:16px;background:var(--glass-strong);padding:12px 13px}
+  .vitem .vhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .vitem .vname{font-size:14px;font-weight:700;color:var(--text)}
+  .vitem .vbadge{font-size:10.5px;font-weight:700;color:#fff;background:var(--accent);padding:2px 7px;border-radius:999px;letter-spacing:.04em}
+  .vitem .vdesc{margin:0 0 9px;font-size:12.5px;line-height:1.62;color:var(--sub)}
+  .vitem code{
+    display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text);
+    word-break:break-all;line-height:1.5;
+  }
+  .vitem .vrow{display:flex;gap:8px;align-items:center}
+  .vitem .vrow code{flex:1;min-width:0}
+  .vitem button{
+    flex:none;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:650;border-radius:12px;
+    border:1px solid var(--line);background:var(--glass-strong);color:var(--text);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vitem button:active{transform:scale(.97)}
+  .vitem button.done{color:var(--ok);border-color:rgba(21,128,61,.35)}
+
   .foot{color:var(--faint);font-size:11.5px;text-align:center;line-height:1.85;padding:4px 6px 0}
   .foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
@@ -269,6 +291,13 @@
       <button id="rebuildBtn">立即重建</button>
     </div>
     <div class="status" id="status"></div>
+  </section>
+
+  <!-- 换基线 -->
+  <section class="card">
+    <h2><i class="dot"></i>换基线（每套一个地址）</h2>
+    <p class="hint">同一套自定义规则，套在不同基线上。想换策略就复制对应地址，在小火箭里重新下载——不用改仓库、不用等构建。</p>
+    <div class="vlist" id="variantList"><div class="empty">读取中…</div></div>
   </section>
 
   <!-- 构建信息 -->
@@ -2715,7 +2744,76 @@ var qrcode = function() {
           m.conflicts.slice(0, 5).map(function (x) { return x.domain; }).join("、") +
           (m.conflicts.length > 5 ? " 等" : "");
       }
+      renderVariants(m.variants || []);
     }).catch(function () { /* 读不到就保留构建时注入的信息 */ });
+  }
+
+  /* ---- 换基线列表 ---- */
+  function renderVariants(list) {
+    var box = $("variantList");
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<div class="empty">meta.json 里还没有变体列表</div>'; return; }
+    box.innerHTML = "";
+    list.forEach(function (v) {
+      var item = document.createElement("div");
+      item.className = "vitem";
+
+      var head = document.createElement("div");
+      head.className = "vhead";
+      var nm = document.createElement("span");
+      nm.className = "vname";
+      nm.textContent = v.name || v.file;
+      head.appendChild(nm);
+      if (v.badge) {
+        var bd = document.createElement("span");
+        bd.className = "vbadge";
+        bd.textContent = v.badge;
+        head.appendChild(bd);
+      }
+      item.appendChild(head);
+
+      var ds = document.createElement("p");
+      ds.className = "vdesc";
+      ds.textContent = (v.desc || "") + (v.lines ? "　·　" + v.lines.toLocaleString() + " 行" : "");
+      item.appendChild(ds);
+
+      var row = document.createElement("div");
+      row.className = "vrow";
+      var code = document.createElement("code");
+      code.textContent = v.url_pages || v.file;
+      row.appendChild(code);
+
+      var btn = document.createElement("button");
+      btn.textContent = "复制";
+      btn.addEventListener("click", function () {
+        copyPlain(v.url_pages, btn);
+      });
+      row.appendChild(btn);
+      item.appendChild(row);
+
+      box.appendChild(item);
+    });
+    if (!window.__vtail) {
+      window.__vtail = document.createElement("p");
+      window.__vtail.className = "hint";
+      window.__vtail.style.margin = "13px 0 0";
+      window.__vtail.textContent = "想要不吃缓存的最新版：把地址开头换成 raw.githubusercontent.com/yangsc6/myssrrule/release/ ，文件名不变。";
+      box.parentNode.appendChild(window.__vtail);
+    }
+  }
+
+  function copyPlain(text, btn) {
+    var label = btn.textContent;
+    function done() {
+      btn.textContent = "已复制 ✓";
+      btn.classList.add("done");
+      setTimeout(function () { btn.textContent = label; btn.classList.remove("done"); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt("复制这个地址：", text); });
+    } else {
+      window.prompt("复制这个地址：", text);
+    }
   }
 
   function loadSettings() {
