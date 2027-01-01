@@ -93,6 +93,24 @@ def fetch(cfg, cache: Path, timeout: int = 60) -> tuple[str, str]:
     sys.exit(1)
 
 
+UPSTREAM_NOTE = "# 规则来源：Johnshall/Shadowrocket-ADBlock-Rules-Forever（by Moshel and Johnshall）· 由本仓 base 分支镜像同步"
+
+
+def take_over_header(text: str, note: str = UPSTREAM_NOTE) -> str:
+    """把基线文件开头的上游署名注释块压成一行来源注明，其余内容原样保留。"""
+    lines = text.splitlines()
+    i = 0
+    head = []
+    while i < len(lines) and (not lines[i].strip() or lines[i].lstrip().startswith("#")):
+        head.append(lines[i])
+        i += 1
+    joined = "\n".join(head)
+    if "Johnshall" in joined or "Moshel" in joined:
+        rest = lines[i:]
+        return "\n".join([note, ""] + rest).rstrip("\n") + "\n"
+    return text
+
+
 def insert_rules(base_text: str, block_lines, banner: str) -> str:
     """把 banner 放在文件最前面，把自定义规则插到 [Rule] 段的第一行之后。"""
     lines = base_text.splitlines()
@@ -121,6 +139,7 @@ def build():
     block = ruleslib.build_rule_block(data, policies)
 
     base_text, base_from = fetch(cfg, ROOT / cfg.get("cache_file", "cache/upstream.conf"))
+    base_text = take_over_header(base_text)
 
     now = datetime.now(tz)
     stamp = now.strftime("%Y-%m-%d %H:%M")
