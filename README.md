@@ -32,7 +32,7 @@
 
 ## 规则地址（可直接复制）
 
-手机上看这一页时，长按下面的代码块即可复制。
+**每个地址都是一个独立代码块**：电脑上鼠标移到块上，点右上角复制图标即可；手机上长按代码块选「拷贝」。点一下只复制这一条，不会带别的地址。
 
 **① 完整配置：基线 + 我的规则（小火箭里填这个）**
 
@@ -58,11 +58,23 @@ https://yangsc6.github.io/myssrrule/
 https://yangsc6.github.io/myssrrule/meta.json
 ```
 
-Pages 有 CDN 缓存，偶尔会慢一两分钟；想要「更新即取最新」，用 `release` 分支的 raw 地址：
+Pages 有 CDN 缓存，偶尔会慢一两分钟；想要「更新即取最新」，用 `release` 分支的 raw 地址。
 
-```text
+**⑤ 完整配置（raw，不想等缓存）**
+
+```
 https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr.conf
+```
+
+**⑥ 只有自定义规则（raw）**
+
+```
 https://raw.githubusercontent.com/yangsc6/myssrrule/release/custom.conf
+```
+
+**⑦ 构建信息（raw）**
+
+```
 https://raw.githubusercontent.com/yangsc6/myssrrule/release/meta.json
 ```
 
@@ -219,20 +231,87 @@ Safari 里「分享 → 添加到主屏幕」，用起来接近 App。
 
 ## 换基线（我的规则叠加在什么之上）
 
-`config/config.json` 里的 `base_url` 决定基线。下面这些都是上游 `release` 分支里的文件，改成对应地址即可：
+`config/config.json` 里的 `base_url` 决定基线。下面每一条基线都给了独立的代码块，**点右上角复制按钮，直接填进 `base_url`**（记得同时改 `base_name`）。
 
-| 基线 | 代理 | 直连 | 地址（`base_url` 填这个） |
-| --- | --- | --- | --- |
-| 黑名单 + 去广告（**当前默认**） | 被墙的网站 | 其余网站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf` |
-| 白名单 + 去广告 | 其余境外网站 | 中国网站 + top500 可直连的境外站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf` |
-| 国内外划分 + 去广告 | 国外网站 | 中国网站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip_ad.conf` |
-| 全局直连 + 去广告（只当去广告用） | 无 | 全部 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_direct_banad.conf` |
-| 全局代理 + 去广告 | 全部 | 仅局域网 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_proxy_banad.conf` |
-| 回国 + 去广告（人在海外） | 中国网站 | 国外网站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_backcn_ad.conf` |
-| 仅去广告 | 无 | 无（只拦截广告） | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_ad_only.conf` |
-| 黑名单（不带去广告） | 被墙的网站 | 其余网站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist.conf` |
-| 白名单（不带去广告） | 其余境外网站 | 中国网站 + top500 可直连 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist.conf` |
-| 国内外划分（不带去广告） | 国外网站 | 中国网站 | `https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip.conf` |
+**① 黑名单 + 去广告（当前默认）**
+
+代理：被墙的网站；直连：其余网站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf
+```
+
+**② 白名单 + 去广告**
+
+代理：其余境外网站；直连：中国网站 + top500 可直连的境外站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf
+```
+
+**③ 国内外划分 + 去广告**
+
+代理：国外网站；直连：中国网站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip_ad.conf
+```
+
+**④ 全局直连 + 去广告（只当去广告用）**
+
+代理：无；直连：全部
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_direct_banad.conf
+```
+
+**⑤ 全局代理 + 去广告**
+
+代理：全部；直连：仅局域网
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_proxy_banad.conf
+```
+
+**⑥ 回国 + 去广告（人在海外）**
+
+代理：中国网站；直连：国外网站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_backcn_ad.conf
+```
+
+**⑦ 仅去广告**
+
+代理：无；直连：无（只拦广告）
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_ad_only.conf
+```
+
+**⑧ 黑名单（不带去广告）**
+
+代理：被墙的网站；直连：其余网站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist.conf
+```
+
+**⑨ 白名单（不带去广告）**
+
+代理：其余境外网站；直连：中国网站 + top500 可直连
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist.conf
+```
+
+**⑩ 国内外划分（不带去广告）**
+
+代理：国外网站；直连：中国网站
+
+```
+https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip.conf
+```
 
 改完记得把同文件里的 `base_name` 一起改掉，构建横幅和 `meta.json` 里显示的就是新名字。
 
@@ -242,7 +321,6 @@ Safari 里「分享 → 添加到主屏幕」，用起来接近 App。
 "base_url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_whitelist_ad.conf",
 "base_name": "Johnshall/Shadowrocket-ADBlock-Rules-Forever（白名单 + 去广告）",
 ```
-
 > 上游的 `lazy.conf` / `lazy_group.conf` 带代理组定义，和这里的「纯规则叠加」不是一回事，直接当基线会缺策略组，想用请单独下载。
 
 ## 自动化细节
