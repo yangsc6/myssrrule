@@ -41,8 +41,10 @@ jobs:
 
       - name: 取回基线镜像（base 分支）
         run: |
+          mkdir -p base
           if git fetch --depth=1 origin base 2>/dev/null; then
-            git checkout origin/base -- base
+            # base 分支里的文件在根目录，解包到 base/ 子目录供 build.py 读取
+            git archive FETCH_HEAD | tar -x -C base
             echo "已取回基线镜像："
             ls -l base | head -5
           else
