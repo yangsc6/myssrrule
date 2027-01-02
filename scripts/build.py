@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -252,6 +253,10 @@ def build():
             .replace("__COUNTS__", f"上次构建 {stamp} · 我的自定义规则：代理 {counts.get('proxy', 0)} 条 · 直连 {counts.get('direct', 0)} 条 · 拒绝 {counts.get('reject', 0)} 条（基线规则不在此计数）")
         )
         (DIST / "index.html").write_text(html, encoding="utf-8")
+    # 站点图标：docs/icon.png 一起发到站点根目录，页面 favicon / 添加到主屏幕都用它
+    icon_src = ROOT / "docs" / "icon.png"
+    if icon_src.exists():
+        shutil.copyfile(icon_src, DIST / "icon.png")
 
     print(f"[完成] 共 {len(produced)} 套配置，自定义规则 {len(block)} 条：{counts}")
     if conflicts:
