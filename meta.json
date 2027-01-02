@@ -1,0 +1,151 @@
+{
+  "repo": "yangsc6/myssrrule",
+  "build_time": "2027-01-02 13:28:34",
+  "build_time_utc": "2027-01-02 05:28:34",
+  "base": "黑名单 + 去广告",
+  "base_from": "本仓镜像 base/sr_top500_banlist_ad.conf",
+  "counts": {
+    "proxy": 2,
+    "direct": 0,
+    "reject": 1
+  },
+  "lines": {
+    "sr_top500_banlist_ad.conf": 93247,
+    "sr_top500_banlist.conf": 30386,
+    "sr_top500_whitelist_ad.conf": 63741,
+    "sr_top500_whitelist.conf": 879,
+    "sr_cnip_ad.conf": 63335,
+    "sr_cnip.conf": 473,
+    "sr_backcn_ad.conf": 62908,
+    "sr_proxy_banad.conf": 62912,
+    "sr_direct_banad.conf": 62904,
+    "sr_ad_only.conf": 62882
+  },
+  "urls": {
+    "pages": "https://yangsc6.github.io/myssrrule/sr_top500_banlist_ad.conf",
+    "raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist_ad.conf"
+  },
+  "variants": [
+    {
+      "file": "sr_top500_banlist_ad.conf",
+      "name": "黑名单 + 去广告",
+      "desc": "默认直连，命中被墙名单才走代理，广告域名拒绝。日常最稳，默认用这套。",
+      "badge": "推荐",
+      "base": "base/sr_top500_banlist_ad.conf",
+      "base_from": "本仓镜像 base/sr_top500_banlist_ad.conf",
+      "lines": 93247,
+      "size": 3557241,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_top500_banlist_ad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist_ad.conf"
+    },
+    {
+      "file": "sr_top500_banlist.conf",
+      "name": "黑名单（不去广告）",
+      "desc": "同样默认直连、被墙才代理，但不拦广告，体积小很多。",
+      "badge": "",
+      "base": "base/sr_top500_banlist.conf",
+      "base_from": "本仓镜像 base/sr_top500_banlist.conf",
+      "lines": 30386,
+      "size": 1069269,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_top500_banlist.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_banlist.conf"
+    },
+    {
+      "file": "sr_top500_whitelist_ad.conf",
+      "name": "白名单 + 去广告",
+      "desc": "默认全部走代理，只把中国站点直连，并拦广告。适合全程挂梯子。",
+      "badge": "",
+      "base": "base/sr_top500_whitelist_ad.conf",
+      "base_from": "本仓镜像 base/sr_top500_whitelist_ad.conf",
+      "lines": 63741,
+      "size": 2519510,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_top500_whitelist_ad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_whitelist_ad.conf"
+    },
+    {
+      "file": "sr_top500_whitelist.conf",
+      "name": "白名单（不去广告）",
+      "desc": "白名单策略的轻量版，只有几百行，不拦广告。",
+      "badge": "",
+      "base": "base/sr_top500_whitelist.conf",
+      "base_from": "本仓镜像 base/sr_top500_whitelist.conf",
+      "lines": 879,
+      "size": 31537,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_top500_whitelist.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_top500_whitelist.conf"
+    },
+    {
+      "file": "sr_cnip_ad.conf",
+      "name": "国内外划分 + 去广告",
+      "desc": "按地区分流：中国站点直连，境外站点代理，再拦广告。",
+      "badge": "",
+      "base": "base/sr_cnip_ad.conf",
+      "base_from": "本仓镜像 base/sr_cnip_ad.conf",
+      "lines": 63335,
+      "size": 2505402,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_cnip_ad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_cnip_ad.conf"
+    },
+    {
+      "file": "sr_cnip.conf",
+      "name": "国内外划分（不去广告）",
+      "desc": "中国直连、境外代理，不拦广告，只有四百多行，体积最轻。",
+      "badge": "",
+      "base": "base/sr_cnip.conf",
+      "base_from": "本仓镜像 base/sr_cnip.conf",
+      "lines": 473,
+      "size": 17429,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_cnip.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_cnip.conf"
+    },
+    {
+      "file": "sr_backcn_ad.conf",
+      "name": "回国 + 去广告",
+      "desc": "人在海外时用国内节点：中国站点走代理，其余直连，并拦广告。",
+      "badge": "",
+      "base": "base/sr_backcn_ad.conf",
+      "base_from": "本仓镜像 base/sr_backcn_ad.conf",
+      "lines": 62908,
+      "size": 2490026,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_backcn_ad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_backcn_ad.conf"
+    },
+    {
+      "file": "sr_proxy_banad.conf",
+      "name": "全代理 + 去广告",
+      "desc": "除必须直连的少量地址外全部走代理，并拦广告。",
+      "badge": "",
+      "base": "base/sr_proxy_banad.conf",
+      "base_from": "本仓镜像 base/sr_proxy_banad.conf",
+      "lines": 62912,
+      "size": 2490160,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_proxy_banad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_proxy_banad.conf"
+    },
+    {
+      "file": "sr_direct_banad.conf",
+      "name": "全直连 + 去广告",
+      "desc": "所有流量直连，只做广告拦截，等于给直连环境加一层屏蔽。",
+      "badge": "",
+      "base": "base/sr_direct_banad.conf",
+      "base_from": "本仓镜像 base/sr_direct_banad.conf",
+      "lines": 62904,
+      "size": 2489977,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_direct_banad.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_direct_banad.conf"
+    },
+    {
+      "file": "sr_ad_only.conf",
+      "name": "只去广告（规则片段）",
+      "desc": "只有 [Rule] 段，不含代理与 DNS 设置，贴进自己已有配置里用。",
+      "badge": "",
+      "base": "base/sr_ad_only.conf",
+      "base_from": "本仓镜像 base/sr_ad_only.conf",
+      "lines": 62882,
+      "size": 2488790,
+      "url_pages": "https://yangsc6.github.io/myssrrule/sr_ad_only.conf",
+      "url_raw": "https://raw.githubusercontent.com/yangsc6/myssrrule/release/sr_ad_only.conf"
+    }
+  ],
+  "conflicts": []
+}
