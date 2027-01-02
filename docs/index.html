@@ -305,7 +305,7 @@
   <!-- 构建信息 -->
   <section class="card">
     <h2><i class="dot"></i>这次构建</h2>
-    <p class="hint" id="buildSummary">__COUNTS__</p>
+    <p class="hint" id="buildSummary">我的自定义规则：代理 — · 直连 — · 拒绝 —（基线规则不在此计数）</p>
     <dl class="kv" id="kvBox">
       <dt>基线</dt><dd id="kvBase">—</dd>
       <dt>生成时间</dt><dd id="kvTime">__BUILD_TIME__</dd>
@@ -320,7 +320,7 @@
   <!-- 连接仓库 -->
   <section class="card">
     <h2><i class="dot"></i>连接仓库</h2>
-    <p class="hint">要在这个页面直接改列表才需要 Token（fine-grained，只勾本仓库的 Contents: Read and write）；只用快捷指令可以不填。</p>
+    <p class="hint">要在这个页面直接改列表、或点「立即重建」才需要 Token（fine-grained：本仓库的 <b>Contents: Read and write</b>；想让「立即重建」也能用，再勾 <b>Actions: Read and write</b>。classic PAT 要勾 <b>workflow</b>）；只用快捷指令可以不填。</p>
     <details class="setting">
       <summary>仓库与 Token 设置</summary>
       <div class="body">
@@ -2982,10 +2982,21 @@ var qrcode = function() {
   }
 
   function triggerBuild() {
+    var btn = $("rebuildBtn"), old = btn ? btn.textContent : "";
+    function restore() { if (btn) { btn.disabled = false; btn.textContent = old; } }
+    if (btn) { btn.disabled = true; btn.textContent = "请求中…"; }
     return api("/repos/" + state.repo + "/actions/workflows/build.yml/dispatches",
       { method: "POST", body: { ref: "main" } })
-      .then(function () { log("已触发一次重建，约 1 分钟后生效"); })
-      .catch(function (err) { log("触发重建失败：" + err.message, "err"); });
+      .then(function () {
+        restore();
+        log("已触发一次重建，约 1 分钟后生效。进度看仓库 Actions →「构建规则」，构建完成后本页刷新一次即可看到新的 meta.json。", "ok");
+      })
+      .catch(function (err) {
+        restore();
+        log("触发重建失败：" + err.message + "\n" +
+            "常见原因：Token 缺 workflow 权限——classic PAT 要勾上 workflow；fine-grained 要给 Actions: Read and write 且 Contents: Read and write。\n" +
+            "也确认 repo 填的是 yangsc6/myssrrule、分支是 main、工作流文件是 build.yml。", "err");
+      });
   }
 
   function render() {
@@ -3190,7 +3201,14 @@ var qrcode = function() {
   };
 
   $("rebuildBtn").onclick = function () {
-    if (!state.token) { log("触发重建需要 Token（或等每天 08:05 自动构建）", "err"); return; }
+    if (!state.token) {
+      log("触发重建需要 Token：先在页面上填一次（只存在你浏览器里），并且这个 Token 要有 Actions 写入权限。\n不填也行，等每天 08:05 的自动构建。", "err");
+      var box = document.getElementById("tokenInput");
+      if (box) { box.focus(); box.scrollIntoView({ block: "center" }); }
+      var det = box && box.closest("details");
+      if (det) det.open = true;
+      return;
+    }
     log("请求重建…");
     triggerBuild();
   };
