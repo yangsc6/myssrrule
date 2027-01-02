@@ -249,7 +249,7 @@ def build():
             .replace("__RULE_FILE__", default_file)
             .replace("__PAGES_BASE__", pages)
             .replace("__BUILD_TIME__", stamp)
-            .replace("__COUNTS__", f"上次构建：代理 {counts.get('proxy', 0)} · 直连 {counts.get('direct', 0)} · 拒绝 {counts.get('reject', 0)}")
+            .replace("__COUNTS__", f"上次构建 {stamp} · 我的自定义规则：代理 {counts.get('proxy', 0)} 条 · 直连 {counts.get('direct', 0)} 条 · 拒绝 {counts.get('reject', 0)} 条（基线规则不在此计数）")
         )
         (DIST / "index.html").write_text(html, encoding="utf-8")
 
